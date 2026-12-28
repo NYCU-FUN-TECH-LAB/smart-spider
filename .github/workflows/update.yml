@@ -1,0 +1,29 @@
+name: 自動更新重要契約資料
+on:
+  schedule:
+    - cron: "17 18 * * *"   # 每天台灣時間 02:17
+  workflow_dispatch:
+    inputs:
+      max_items:
+        description: 這次最多處理幾份(空白 = 用設定裡的數字)
+        required: false
+concurrency:
+  group: update
+jobs:
+  update:
+    # 還沒設定金鑰時不執行,避免每天跑一次空的工作
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      MAX_ITEMS: ${{ inputs.max_items }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - if: env.SHEET_ID != ''
+        run: pip install -r requirements.txt
+      - if: env.SHEET_ID != ''
+        run: python -m src.cloud.run_update

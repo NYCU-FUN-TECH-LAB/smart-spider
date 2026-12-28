@@ -1,0 +1,14 @@
+.env
+.streamlit/secrets.toml
+*.json.key
+__pycache__/
+*.pyc
+.venv/
+data/raw_pdfs/
+data/extracted/
+data/contracts.db
+data/local_store.xlsx
+# TEJ 是付費資料庫,匯出檔與公司總表不要放上公開的 GitHub
+data/tej/
+*TEJ*.xlsx
+config/companies_*.csv
